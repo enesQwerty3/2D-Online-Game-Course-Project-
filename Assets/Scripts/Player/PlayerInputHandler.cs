@@ -8,7 +8,7 @@ public class PlayerInputHandler : MonoBehaviour, IPlayerActions
 {
     private Controls controls;
     PlayerMovement playerMovement;
-
+    FireProjectile playerFireProjectie;
     private void OnEnable()
     {
         if (controls == null)
@@ -23,7 +23,7 @@ public class PlayerInputHandler : MonoBehaviour, IPlayerActions
     void Awake()
     {
         playerMovement = GetComponent<PlayerMovement>();
-    
+        playerFireProjectie = GetComponent<FireProjectile>();
     }
 
     void IPlayerActions.OnMove(InputAction.CallbackContext context)
@@ -43,9 +43,9 @@ public class PlayerInputHandler : MonoBehaviour, IPlayerActions
         
     }
 
-    void IPlayerActions.OnLook(InputAction.CallbackContext context)
+    void IPlayerActions.OnAim(InputAction.CallbackContext context)
     {
-
+        playerMovement.Aim(context.ReadValue<Vector2>());
     }
 
     void IPlayerActions.OnSprint(InputAction.CallbackContext context)
@@ -55,7 +55,10 @@ public class PlayerInputHandler : MonoBehaviour, IPlayerActions
 
     void IPlayerActions.OnPrimaryFire(InputAction.CallbackContext context)
     {
-
+        if (context.performed)
+        {
+            playerFireProjectie.PrimaryFire();
+        }
     }
 
     void IPlayerActions.OnSecondaryFire(InputAction.CallbackContext context)

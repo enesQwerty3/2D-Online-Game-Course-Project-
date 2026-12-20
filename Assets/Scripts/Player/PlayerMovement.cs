@@ -6,6 +6,7 @@ public class PlayerMovement : NetworkBehaviour
 {
     //child gameobjects
     GameObject tankTreads;
+    GameObject turretPivot;
     //components 
     Rigidbody2D rb;
     //propperties
@@ -18,9 +19,11 @@ public class PlayerMovement : NetworkBehaviour
     Coroutine rotateCoroutine;
     //child names
     const string TANK_TREADS_NAME = "Tank Treads";
+    const string TURRET_PIVOT_NAME = "Turret Pivot";
     public override void OnNetworkSpawn()   //instead start
     {
-        if(!IsOwner) { return; }
+        if(!IsOwner) { enabled = false; return; }
+        enabled = true;
         SetComponents();
     }
 
@@ -39,6 +42,7 @@ public class PlayerMovement : NetworkBehaviour
     {
         rb = GetComponent<Rigidbody2D>();
         tankTreads = transform.Find(TANK_TREADS_NAME).gameObject;
+        turretPivot = transform.Find(TURRET_PIVOT_NAME).gameObject;
     }
 
     //move methods
@@ -90,6 +94,17 @@ public class PlayerMovement : NetworkBehaviour
             yield return null;
         }
         
+    }
+
+    //Aim Methods
+
+    public void Aim(Vector2 aimPosition)
+    {
+        Vector2 aimDirection = Camera.main.ScreenToWorldPoint(aimPosition);
+        aimDirection = aimDirection.normalized;
+        float angle = Mathf.Atan2(aimDirection.y, aimDirection.x) * Mathf.Rad2Deg;
+        turretPivot.transform.rotation = Quaternion.Euler(0f, 0f, angle - 90f);
+        //Debug.DrawRay(gameObject.transform.position, aimDirection * 5f, Color.green);
     }
 
 }
