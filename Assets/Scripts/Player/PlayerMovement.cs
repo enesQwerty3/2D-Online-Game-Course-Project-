@@ -83,7 +83,7 @@ public class PlayerMovement : NetworkBehaviour
         if(rotateCoroutine != null) StopCoroutine(rotateCoroutine);
         playerRotating = false;
     }
-
+    
      IEnumerator RotateToDirection(float targetDirection, float speed)
     {
         while (playerRotating)
@@ -96,14 +96,14 @@ public class PlayerMovement : NetworkBehaviour
     }
 
     //Aim Methods
-
     public void Aim(Vector2 aimPosition)
     {
-        Vector2 aimDirection = Camera.main.ScreenToWorldPoint(aimPosition);
+        Vector2 cameraWorldPos = Camera.main.ScreenToWorldPoint(aimPosition);;
+        Vector2 playerPos = transform.position;
+        Vector2 aimDirection = cameraWorldPos - playerPos; 
         aimDirection = aimDirection.normalized;
         float angle = Mathf.Atan2(aimDirection.y, aimDirection.x) * Mathf.Rad2Deg;
         turretPivot.transform.rotation = Quaternion.Euler(0f, 0f, angle - 90f);
-        //Debug.DrawRay(gameObject.transform.position, aimDirection * 5f, Color.green);
     }
 
 }

@@ -1,8 +1,11 @@
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.SocialPlatforms;
 
 public class Player : NetworkBehaviour
 {
+    //local player
+    public static Player localPlayer {get; private set;}
     //tag
     public static readonly string Tag = "Player";
     
@@ -21,15 +24,26 @@ public class Player : NetworkBehaviour
     {
         SetComponents();
         health.OnValueChanged += OnHealthChanged;
-        //only set value by server
-        if(!IsServer) {return;} 
-        health.Value = maxHealth;
-        OnHealthChanged(0, health.Value);   //first ui update
+        //only set health value by server
+        if(IsServer)
+        {
+            health.Value = maxHealth;
+            OnHealthChanged(0, health.Value);   //first ui update    
+        }
+
+        if (IsOwner)
+        {
+            localPlayer = this;
+        }
     }
 
     public override void OnNetworkDespawn() //instead destroy
     {
         health.OnValueChanged -= OnHealthChanged;
+        if (IsOwner)
+        {
+            localPlayer = this ? localPlayer = null : localPlayer = localPlayer;
+        }
     }
 
     void SetComponents()
