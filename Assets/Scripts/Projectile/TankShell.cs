@@ -1,4 +1,6 @@
+using Unity.Netcode;
 using Unity.Services.Lobbies.Models;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class TankShell : MonoBehaviour
@@ -21,10 +23,11 @@ public class TankShell : MonoBehaviour
 
     void OnTriggerEnter2D(Collider2D collision)
     {
-        if (collision.gameObject.CompareTag(Player.Tag)){
-            PlayerCollisionHandler playerCollisionHandler = collision.gameObject.GetComponent<PlayerCollisionHandler>();
-            playerCollisionHandler.TakeDamage(damageValue);
+        if(!collision.gameObject.TryGetComponent<Player>(out Player player)) {Destroy (gameObject); return;};   //destroy and return if collider doesn't have player component
+        bool isOtherPlayer =  player.OwnerClientId != NetworkManager.Singleton.LocalClientId;
+        if (isOtherPlayer){ //if not hit player itself
+            player.TakeDamageServerRpc(damageValue);
         }
-        Destroy(gameObject);
+        Destroy(gameObject);    //destroy in all cases
     }
 }

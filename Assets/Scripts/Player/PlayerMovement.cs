@@ -50,7 +50,6 @@ public class PlayerMovement : NetworkBehaviour
     {
         if(movementCoroutine != null) StopCoroutine(movementCoroutine);
         playerMoving = true;
-        Debug.Log(movementDirection);
         movementCoroutine = StartCoroutine(MoveToDirection(movementDirection, movementSpeed));
     }
 

@@ -1,3 +1,4 @@
+using System;
 using Unity.Mathematics;
 using Unity.Netcode;
 using UnityEngine;
@@ -10,33 +11,35 @@ public class FireProjectile : NetworkBehaviour
     Transform projectileSpawnPos;
     const string PROJECTILE_SPAWN_POS_NAME = "Turret Pivot/ProjectileSpawnPos";
     [SerializeField] float projectileNewSpeed = 50f;
+   
     public override void OnNetworkSpawn()   //instead start
     {
-        if(!IsOwner) { enabled = false; return; }
+        if(!IsOwner) {enabled = false; return; }
         enabled = true;
+        SetComponents();
     }
+
 
     public override void OnNetworkDespawn() //instead destroy
     {
         if(!IsOwner) { return; }
     }
 
-    void Awake()
+    private void SetComponents()
     {
         projectileSpawnPos = gameObject.transform.Find(PROJECTILE_SPAWN_POS_NAME); 
         turretPivot = gameObject.transform.Find("Turret Pivot").gameObject;
     }
-
-    [ServerRpc]
+    
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
     void PrimaryFireServerRPC()
     {
-        SpawnProjectileClientRPC();
+        SpawnProjectileClientAndHostRPC();
     }
 
-    [ClientRpc]
-    void SpawnProjectileClientRPC()
+    [Rpc(SendTo.ClientsAndHost)]
+    void SpawnProjectileClientAndHostRPC()
     {
-        if(IsOwner) {return;}
         SpawnProjectile();
     }
 
@@ -44,7 +47,6 @@ public class FireProjectile : NetworkBehaviour
     {
         if (!IsOwner) return;
         PrimaryFireServerRPC();
-        SpawnProjectile();
     }
 
     void SpawnProjectile()
@@ -52,4 +54,6 @@ public class FireProjectile : NetworkBehaviour
         GameObject projectile = Instantiate(clientProjectilePrefab, projectileSpawnPos.position, Quaternion.identity);
         projectile.transform.rotation = turretPivot.transform.rotation;
     }
+
+
 }

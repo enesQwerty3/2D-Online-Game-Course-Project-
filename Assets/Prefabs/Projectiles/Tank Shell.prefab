@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7461937131634534008}
   - component: {fileID: 1905388469928628856}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Projectile
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -99,7 +99,7 @@ GameObject:
   - component: {fileID: 6005467970858949050}
   - component: {fileID: 7282490228232905259}
   - component: {fileID: 1259263693738072013}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Tank Shell
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -227,3 +227,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8d299c6c9e34242449de809b55080afc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  lifeTime: 5
+  damageValue: 10
